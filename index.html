@@ -1057,43 +1057,61 @@
   .handfan .gcard.sel { transform: translateY(-12px); z-index: 5; }
   .actzone { min-height: 0; max-height: 100%; overflow-y: auto; }
   .actzone .panel { margin-bottom: 0; }
-  /* 開始画面（ボード1画面型、2026-11-30／2026-12-05 既決 #56 で再変更）：
-     上部ストリップ／案内1行／盤面の縦積み。都市は盤面上で直接タップし、
-     情報と開始・戻るの判断は別タブ（オーバーレイ）の中で行う。
+  /* 開始まわりの画面（2026-11-30 ボード1画面型／2026-12-05 既決 #56・#58・#59 で再構成）：
+     タイトル画面（別画面）→都市選択画面→都市タブ→本編、の流れ（#58）。
+     タイトル画面にタイトルと「はじめから／続きから遊ぶ／オプション」を置き、
+     効果音と遊び方・詳細設定の中身はオプション画面へ移した。
+     都市選択画面は上の欄（タイトル文字・説明文・ボタン行）を全部なくし、
+     都市グリッドとタイトルへ戻る小さな導線だけにする。
+     都市は盤面上で直接タップし、情報と開始・戻るの判断は別タブ（オーバーレイ）の中で行う（#56）。
      下部バー（都市情報＋決定ボタン）と曜日選択は #56 で廃止した。
      盤面は flex で残り全域を取り、高さは内容で変わらない */
   .startscreen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .startscreen .startmap { position: relative; flex: 1 1 auto; min-height: 0; aspect-ratio: auto; height: auto; margin: 0; }
-  .starttop { display: flex; align-items: center; gap: 8px; }
-  .starttitle { font-size: 14px; font-weight: 800; color: #f0dfae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .startsub { font-size: 10.5px; font-weight: 400; color: #9d9377; margin-left: 8px; }
-  .starttopbtns { margin-left: auto; display: flex; gap: 6px; align-items: center; flex: none; }
-  /* 開始画面の上部帯は圧縮する（2026-12-05 実プレイ指摘）：タイトル帯＋ボタン類が
-     盤面を圧迫しないよう、この帯の中だけボタン高を 36px に抑える（本編側の44px基準は維持） */
-  .starttopbtns .mini { min-height: 36px; padding: 3px 8px; }
-  .startmore { position: relative; }
-  .startmore > summary { list-style: none; display: inline-flex; align-items: center; min-height: 36px; box-sizing: border-box; background: #101c33; color: #cbbd93; border: 1px solid #8a6d1f; border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
-  .startmore > summary::-webkit-details-marker { display: none; }
-  .startmorebody { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: min(560px, 94vw); max-height: 62dvh; overflow-y: auto; background: linear-gradient(180deg, rgba(16,28,51,.98), rgba(13,24,48,.98)); border: 1px solid #55481f; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.6); padding: 10px 12px; }
-  .startmorebody .act { width: auto; }
-  /* 都市情報と開始の判断は別タブ（オーバーレイ）に出す（既決 #56、2026-12-05）。
-     下部バー方式は、情報量でバーが伸びて盤面が潰れ、都市ノードが重なってタップが
-     別の都市に吸われる問題（2026-12-05 実プレイ指摘）の温床だったため廃止した。
-     開始画面に残るのはタイトル帯・案内1行・盤面だけで、盤面の高さは内容で変わらない */
-  .starthint { flex: none; font-size: 12px; color: #9d9377; }
-  .starttabbtns { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+  /* タイトル画面（#58） */
+  .titlescreen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; box-sizing: border-box; text-align: center; }
+  .gametitle { font-size: 26px; font-weight: 800; color: #f0dfae; letter-spacing: .04em; line-height: 1.35; }
+  .gamesub { font-size: 12.5px; color: #9d9377; }
+  .titlebtns { display: flex; flex-direction: column; gap: 10px; width: min(320px, 80vw); margin-top: 14px; }
+  .titlebtn { width: 100%; min-height: 48px; font-size: 15px; }
+  /* 都市選択画面のタイトルへ戻る導線（#58）：細い1行だけに留め、盤面を圧迫しない */
+  .startbackrow { flex: none; display: flex; }
+  .startback { min-height: 30px; padding: 2px 10px; font-size: 11.5px; }
+  /* オプション画面（#58）：タイトル画面から開く別画面。効果音と遊び方・詳細設定の中身を持つ */
+  .optionsscreen { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; }
+  .optionsscreen .panel { max-width: 680px; margin: 0 auto; }
+  .optionsscreen .act { width: auto; }
+  .optionsrow { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+  /* 都市情報タブ（#56／#59）：別タブで広く使える前提に、都市パネル素材を大きめに出し、
+     文字サイズ・行間・余白に余裕を持たせる。獲得時効果は圧縮せず完全形
+     （効果文＋儀式／探索トラックの補正の全部）をそのまま出す（#59） */
+  /* 高さの単位は dvmin：縦持ちでは画面回転でステージが横向きになるため、
+     dvh だと実画面の高さ基準で膨らみ、タブがステージから溢れる */
+  .starttabbox { max-height: 92dvmin; }
+  .starttab { padding: 14px 16px 16px; }
+  /* イラストは高さに上限を付ける：素の大きさだと横向きでタブが縦に溢れ、
+     開始／戻るボタンがボックスの表示領域外へ押し出されるため */
+  .starttab-art { height: clamp(64px, 22dvmin, 190px); margin-bottom: 10px; border-radius: 6px; overflow: hidden; border: 1px solid #55481f; }
+  .starttab-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .starttab-name { font-size: 17px; font-weight: 800; color: #f0dfae; margin-bottom: 8px; }
+  .starttab .city-vals { gap: 8px; margin: 0 0 6px; }
+  .starttab .vchip { font-size: 12.5px; padding: 3px 10px; border-radius: 5px; }
+  .starttab-fact { font-size: 14.5px; line-height: 1.8; color: #e6dcbc; margin-top: 8px; }
+  .starttabbtns { display: flex; gap: 8px; align-items: stretch; margin-top: 14px; }
   .starttab-go { flex: 1 1 auto; width: auto; text-align: center; }
   .starttab-back { flex: 0 0 auto; min-width: 96px; }
-  /* 可視領域が低い表示環境（アプリ内ビューアの帯状表示など）では開始画面をさらに薄くし、
+  /* 可視領域が低い表示環境（アプリ内ビューアの帯状表示など）では開始まわりを薄くし、
      盤面の行間がノード高を下回って重ならないようにする */
   @media (max-height: 350px) {
-    .starttitle { font-size: 13px; }
-    .startsub { display: none; }
-    .starttopbtns .mini { min-height: 32px; }
-    .startmore > summary { min-height: 32px; }
+    .gametitle { font-size: 20px; }
+    .titlebtn { min-height: 40px; }
     .startscreen .mapnode { min-height: 36px; }
     .startscreen .mn-name { font-size: 11px; }
-    .starthint { font-size: 11px; }
+    /* 低丈ではタブのイラストを省き、情報と2択ボタンをスクロールなしで収める */
+    .starttab-art { display: none; }
+    .starttab { padding: 10px 12px 12px; }
+    .starttab-fact { font-size: 13.5px; line-height: 1.65; margin-top: 6px; }
+    .starttabbtns { margin-top: 10px; }
   }
   /* プレビューと詳細のオーバーレイ */
   .previewwrap { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 80; width: min(680px, 94vw); max-height: 62dvh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.6); border-radius: 8px; }
@@ -5166,6 +5184,15 @@ let showHelp = false; // B-03: ルール早見（常時アクセス）
 let helpFace = 'action'; // 早見カードの表示面（'action'＝アクション面／'icons'＝アイコン面）
 let startCitySel = null; // 確定した開始都市（newGame への受け渡し用）
 let startTabCity = null; // 開始画面で都市の詳細タブ（オーバーレイ）を開いている都市（既決 #56）
+/* 開始まわりの画面段階（既決 #58、2026-12-05）：タイトル画面を別画面として新設し、
+   都市選択はタイトルから入る。'title'＝タイトル／'city'＝都市選択／'options'＝オプション。
+   表示側だけの状態で、セーブ（dp-save-v1）には入れない */
+let startScreen = 'title';
+/* オプション画面で入力したシード。画面遷移で input 要素が消えるため値で保持し、newGame が参照する */
+let startSeedVal = '';
+function goTitleScreen() { playSound('tap'); startScreen = 'title'; startTabCity = null; render(); }
+function goCitySelect() { playSound('tap'); startScreen = 'city'; render(); }
+function goOptions() { playSound('tap'); startScreen = 'options'; render(); }
 /* メインエージェントの曜日（2026-12-03 導入／2026-12-04 選択UIとメイン駒へ配線／
    2026-12-05 既決 #56 で選択UIを廃止し固定化）：
    実物の初期支援カードの帯には、そのデッキのメインエージェント名が
@@ -5936,15 +5963,22 @@ function startCityFacts(cid) {
   } catch (e) { neighTxt = ''; }
   return { cardTxt, neighTxt };
 }
+/* 都市詳細タブ（既決 #56／#59 でレイアウト変更）：別タブで画面を広く使える前提に、
+   都市パネル素材を大きめに出し、文字サイズ・行間・余白に余裕を持たせる。
+   獲得時効果は圧縮せず完全形で出す（既決 #59）：startCityFacts の組み立ては
+   旧・下部バー（startCityInfoHtml、#56 で廃止）と同じ材料・同じ形で、
+   効果文に儀式／探索トラックの補正を全部つなげた文字列をそのまま表示する */
 function startCityTabHtml() {
   const c = DPDATA.CITIES.find(x => x.id === startTabCity);
   if (!c) return '';
   const f = startCityFacts(c.id);
-  return `<div class="overlaywrap"><div class="overlaybox"><div class="panel starttab">
-    <div class="sec" style="border:none;margin:0 0 6px">${esc(c.name.ja)}（${esc(c.name.en)}）</div>
+  const art = (typeof DPCITYPANEL !== 'undefined' && DPCITYPANEL[c.id]) ? `<div class="starttab-art"><img src="${DPCITYPANEL[c.id]}" alt=""></div>` : '';
+  return `<div class="overlaywrap"><div class="overlaybox starttabbox"><div class="panel starttab">
+    ${art}
+    <div class="starttab-name">${esc(c.name.ja)}（${esc(c.name.en)}）</div>
     <div class="city-vals"><span class="vchip">獲得 ${c.value}VP</span><span class="vchip">次元門 ${c.gateValue}VP</span></div>
-    ${f.cardTxt ? `<div>${f.cardTxt}</div>` : ''}
-    ${f.neighTxt ? `<div>${f.neighTxt}</div>` : ''}
+    ${f.cardTxt ? `<div class="starttab-fact">${f.cardTxt}</div>` : ''}
+    ${f.neighTxt ? `<div class="starttab-fact">${f.neighTxt}</div>` : ''}
     <div class="starttabbtns"><button type="button" class="act starttab-go" onclick="confirmStartCity()">この都市で開始</button><button type="button" class="mini starttab-back" onclick="closeStartTab()">戻る</button></div>
   </div></div></div>`;
 }
@@ -7554,7 +7588,7 @@ function newGame() {
   tryLandscapeLock();
   const seedInput = document.getElementById('seed-input');
   const cityInput = document.getElementById('start-city');
-  const seed = seedInput && seedInput.value ? parseInt(seedInput.value, 10) : (urlSeed() != null ? urlSeed() : Math.floor(Math.random() * 1000000));
+  const seed = seedInput && seedInput.value ? parseInt(seedInput.value, 10) : (startSeedVal ? parseInt(startSeedVal, 10) : (urlSeed() != null ? urlSeed() : Math.floor(Math.random() * 1000000)));
   currentSeed = seed;
   S = DP.createGame({ seed });
   /* 開始都市の受け渡しは従来どおり startCitySel（ボード上の選択）を正とする。
@@ -8302,28 +8336,39 @@ function startHtml() {
   const saved = loadSave();
   const savedOk = isValidSave(saved);
   if (saved && !savedOk) clearSave();
-  /* 開始フロー（2026-11-30 作り替え／2026-12-05 既決 #56 で再変更）：ボード1画面で
-     都市を直接タップする形は維持し、タップすると別タブ（オーバーレイ）で都市情報を
-     見せ、タブ内の「この都市で開始」「戻る」で決める。下部バー（情報＋決定ボタン）と
-     曜日選択は廃止。都市の表示は本編マップの都市ブロック（.mapnode＋名前帯＋値・門の行、
-     下地は同じ都市パネル素材と座標）と同じ描画部品で揃える */
-  const startNodes = DPDATA.CITIES.map(c => {
-    const pos = CITY_POS[c.id]; if (!pos) return '';
-    return `<div class="mapnode startcity${startTabCity === c.id ? ' open' : ''}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%" onclick="selectStartCity('${c.id}')" role="button" aria-label="${esc(c.name.ja)}の詳細を開く"><span class="mn-hit" aria-hidden="true"></span><div class="mn-name">${esc(c.name.ja)}</div><div class="mn-row"><span class="mn-val">値${c.value}</span><span class="mn-val">門${c.gateValue}</span></div></div>`;
-  }).join('');
-  return `<div class="startscreen">
-    <div class="starttop">
-      <div class="starttitle">クトゥルフ：ダーク・プロヴィデンス<span class="startsub">ソロモード（公式ルール完全再現）</span></div>
-      <div class="starttopbtns">
-        ${savedOk ? '<button class="mini" onclick="resumeGame()">続きから遊ぶ</button>' : ''}
-        <button class="mini" onclick="toggleSound()">効果音：${soundOn ? 'オン' : 'オフ'}</button>
-        <details class="startmore"><summary>遊び方・詳細設定</summary><div class="startmorebody">
+  /* 開始まわりの画面は startScreen で切り替える（既決 #58、2026-12-05）：
+     タイトル画面（別画面）→都市選択画面→都市タブ→本編。
+     効果音と遊び方・詳細設定の中身はオプション画面へ移した */
+  if (startScreen === 'options') return optionsHtml(saved, savedOk);
+  if (startScreen === 'city') return citySelectHtml();
+  return titleHtml(savedOk);
+}
+/* タイトル画面（既決 #58）：タイトル・副題と
+   「はじめから／続きから遊ぶ（セーブがある時だけ）／オプション」だけを置く */
+function titleHtml(savedOk) {
+  return `<div class="titlescreen">
+    <div class="gametitle">クトゥルフ：ダーク・プロヴィデンス</div>
+    <div class="gamesub">ソロモード（公式ルール完全再現）</div>
+    <div class="titlebtns">
+      <button class="act titlebtn" onclick="goCitySelect()">はじめから</button>
+      ${savedOk ? '<button class="act titlebtn" onclick="resumeGame()">続きから遊ぶ</button>' : ''}
+      <button class="act titlebtn" onclick="goOptions()">オプション</button>
+    </div>
+  </div>`;
+}
+/* オプション画面（既決 #58）：タイトル画面のボタンから開く別画面。
+   効果音のオンオフと、旧「遊び方・詳細設定」の中身（遊び方／シード／保存データの予備）をここへ移した */
+function optionsHtml(saved, savedOk) {
+  return `<div class="optionsscreen"><div class="panel">
+    <div class="sec" style="border:none;margin:0 0 6px">オプション</div>
+    <div class="optionsrow"><button class="mini" onclick="goTitleScreen()">タイトルへ戻る</button></div>
+    <div class="optionsrow"><span class="dim">効果音</span><button class="mini" onclick="toggleSound()">効果音：${soundOn ? 'オン' : 'オフ'}</button></div>
           <p>プレイヤーは探索者、相手は旧神のオートマです。旧神は開始時に公開されます。</p>
           <div class="sec">遊び方（3ステップ）</div>
           <div class="gtxt" style="color:#d8cdb0"><div>1. 地図ボード画面で盤面を見渡し、都市をタップして操作する</div><div>2. プレイヤーボード画面で手札をタップ → 対象が盤面にあるカードは地図へ自動で切り替わる → プレビューを確認して確定（1手番に2アクション）</div><div>3. 「手番を終える」と旧神の手番が地図画面で再生されます</div></div>
           <p class="dim">ルール全文を読まなくても、使える行動は光って表示され、使えない理由もその場で分かります。ゲーム中はいつでも「ルール早見」を開けます。</p>
           <div class="sec">詳細設定（通常は不要）</div>
-          <label class="dim">シード（空欄ならランダム。再現プレイ用）</label><input id="seed-input" type="number" placeholder="ランダム">
+          <label class="dim">シード（空欄ならランダム。再現プレイ用）</label><input id="seed-input" type="number" placeholder="ランダム" value="${esc(startSeedVal)}" oninput="startSeedVal=this.value">
           <p class="dim">データについて：エージェントのVPとパワーは現物トークンで確認済みの値です。ウェイトリー家のトークン資源も実物どおり3枚ごとに異なる資源（ウィルバー＝パワー2／ラヴィニア＝探索1・儀式1／老ウェイトリー＝影響3）で計算し、裏返すトークンは1枚ずつ選べます。開始都市はソロ章に明記がないため、ボードで直接選ぶ形にしています。</p>
           ${urlSeed() != null ? `<p class="dim">共有リンクから開きました：シード <b>${urlSeed()}</b> で始まります（共有できるのはシード＝初期配置だけで、進行中の状態は含まれません）。</p>` : ''}
           <div class="sec">保存データの予備（ファイル）</div>
@@ -8331,10 +8376,22 @@ function startHtml() {
           ${savedOk ? '<button class="act" onclick="exportSave()">保存データをファイルに書き出す</button>' : ''}
           <label class="act" style="display:inline-block;cursor:pointer">保存ファイルを読み込む<input type="file" accept="application/json,.json" style="display:none" onchange="importSaveFile(this)"></label>
           ${saved && !savedOk ? '<p class="dim">保存データの形式が合いませんでした。安全のため破棄しました。</p>' : ''}
-        </div></details>
-      </div>
-    </div>
-    <div class="starthint">出発する都市を選んでください（都市をタップすると詳細が出ます）</div>
+    <div class="optionsrow" style="margin-top:12px"><button class="mini" onclick="goTitleScreen()">タイトルへ戻る</button></div>
+  </div></div>`;
+}
+/* 都市選択画面（既決 #56 のフロー／#58 で上の欄を全部撤去）：
+   上の欄（タイトル文字・説明文・ボタン行）は置かず、都市グリッドと
+   タイトルへ戻る小さな導線だけにする。都市をタップすると別タブ（オーバーレイ）で
+   都市情報を見せ、タブ内の「この都市で開始」「戻る」で決める（#56）。
+   都市の表示は本編マップの都市ブロック（.mapnode＋名前帯＋値・門の行、
+   下地は同じ都市パネル素材と座標）と同じ描画部品で揃える */
+function citySelectHtml() {
+  const startNodes = DPDATA.CITIES.map(c => {
+    const pos = CITY_POS[c.id]; if (!pos) return '';
+    return `<div class="mapnode startcity${startTabCity === c.id ? ' open' : ''}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%" onclick="selectStartCity('${c.id}')" role="button" aria-label="${esc(c.name.ja)}の詳細を開く"><span class="mn-hit" aria-hidden="true"></span><div class="mn-name">${esc(c.name.ja)}</div><div class="mn-row"><span class="mn-val">値${c.value}</span><span class="mn-val">門${c.gateValue}</span></div></div>`;
+  }).join('');
+  return `<div class="startscreen">
+    <div class="startbackrow"><button class="mini startback" onclick="goTitleScreen()">← タイトルへ戻る</button></div>
     <div class="startmap">${cityPanelsHtml()}${startNodes}</div>
     ${startTabCity ? startCityTabHtml() : ''}
   </div>`;
@@ -8357,7 +8414,7 @@ function resumeGame() {
   render();
   runAutomaIfNeeded();
 }
-function backToStart() { S = null; movePlan = {}; movePay = []; passSel = []; clearUndo(); clearSave(); render(); }
+function backToStart() { S = null; startScreen = 'title'; startTabCity = null; movePlan = {}; movePay = []; passSel = []; clearUndo(); clearSave(); render(); }
 function confirmRestart() { backToStart(); }
 function toggleLog() { showLog = !showLog; render(); }
 function selectCard(id) {
