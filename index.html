@@ -1094,6 +1094,74 @@
   .starttabbtns { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
   .starttab-go { flex: 1 1 auto; width: auto; text-align: center; }
   .starttab-back { flex: 0 0 auto; min-width: 96px; }
+  /* 都市選択デモ確定設計の本実装（既決 #78、2026-12-08）：
+     背景＝盤面の外側に世界観の作り込み（焦げ茶の地＋儀式陣の円環＋蝋燭光＋縁の闇。
+     円環は startRitualSvg の SVG 層が担い、CSSの繰り返しパターンでは済ませない）。
+     盤面そのものの地（.startmap の背景）は従来のまま触らない */
+  .startscreen { position: relative; overflow: hidden; padding: 12px; background-color: #0c0906; background-image: radial-gradient(90% 70% at 50% 42%, rgba(122,84,32,.20), rgba(0,0,0,0) 62%), radial-gradient(135% 105% at 50% 40%, #251b10 0%, #171208 55%, #0c0906 100%); }
+  .startbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .startbg svg { display: block; width: 100%; height: 100%; }
+  .startscreen .startbackrow, .startscreen .startmap, .startscreen .startzoomctl, .startscreen .starttabbar { position: relative; z-index: 1; }
+  .startscreen .startmap { touch-action: pan-y; container-type: size; }
+  .startstage { position: absolute; inset: 0; transform-origin: 0 0; }
+  .startscreen .startbackrow { justify-content: space-between; align-items: center; }
+  /* 国道の二重線（デモ確定）：縁取り線＋芯線。関係区間は金の二重線（旧 .route の
+     破線アニメーションは開始画面では使わない） */
+  .startmap .roads line.rd-edge, .startmap .roads polyline.rd-edge { stroke: #453b2a; stroke-width: 1.8; opacity: 1; stroke-dasharray: none; animation: none; }
+  .startmap .roads line.rd-core, .startmap .roads polyline.rd-core { stroke: #9c8f74; stroke-width: .85; opacity: 1; stroke-dasharray: none; animation: none; }
+  .startmap .roads line.rd-edge.route, .startmap .roads polyline.rd-edge.route { stroke: #6e5210; stroke-width: 2.9; }
+  .startmap .roads line.rd-core.route, .startmap .roads polyline.rd-core.route { stroke: #eec95e; stroke-width: 1.35; }
+  /* 都市ブロック（デモ確定）：都市カード画そのまま＋黒の名前帯フル幅＋
+     VPバッジは絵の左下＋次元門チップは絵の右下 */
+  .startscreen .startmap .mapnode.scity { display: flex; flex-direction: column; padding: 0; background: #bfb091; border: 2px solid #2a2118; border-radius: 5px; overflow: hidden; box-shadow: 0 3px 9px rgba(0,0,0,.65); text-align: left; }
+  .startscreen .startmap .mapnode.scity.sel { border-color: #b8860b; box-shadow: 0 0 0 3px #e9c860, 0 2px 8px rgba(30,22,8,.5); }
+  .startscreen .startmap .mapnode.scity.neigh { border-color: #a8842c; box-shadow: 0 0 0 2px rgba(214,164,32,.65); }
+  /* 画の高さは盤面の高さ連動（cqh）：横向きの低い画面でも3行が重ならず収まる寸法に
+     するための実装側の調整で、デモ確定の見た目の構成（画＋帯＋バッジ＋チップ）は変えない */
+  .scity .cityart { position: relative; transform: none; width: 100%; height: 20cqh; border-radius: 0; box-shadow: none; pointer-events: none; flex: none; }
+  .startscreen.hastab .scity .cityart { height: 15cqh; }
+  .scity .cityart img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sc-vp { position: absolute; left: 5px; bottom: 5px; width: clamp(17px, 8cqh, 26px); height: clamp(17px, 8cqh, 26px); border-radius: 50%; background: #241d12; border: 2px solid #c9a44a; color: #f2dd9a; font-family: sans-serif; font-size: clamp(8px, 3.4cqh, 11px); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.55); }
+  .sc-vp small { font-size: .64em; }
+  .sc-gate { position: absolute; right: 5px; bottom: 5px; display: flex; align-items: center; gap: 2px; background: rgba(18,14,8,.82); border: 1px solid rgba(201,164,74,.65); border-radius: 4px; padding: 1px 5px; font-family: sans-serif; font-size: clamp(9px, 3.4cqh, 11px); font-weight: 700; color: #f2dd9a; }
+  .sc-gate .ic { width: clamp(11px, 4.6cqh, 15px); height: clamp(11px, 4.6cqh, 15px); }
+  .sc-nameband { display: block; background: #120e0a; color: #e0c384; padding: 2px 6px; text-align: center; }
+  .sc-nm { display: block; font-size: clamp(11px, 4.2cqh, 13px); font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+  /* 影響キューブの小札（デモ確定）：プレイヤーごとにアイコン1個＋数字を1組だけ、
+     イラスト上部の隅へ割り当て配置。アイコンは小さく数字主体 */
+  .sc-cubefield { position: absolute; top: 4px; display: flex; pointer-events: none; }
+  .sc-cubefield.R { right: 5px; justify-content: flex-end; }
+  .sc-cubefield.L { left: 5px; justify-content: flex-start; }
+  .sc-cubefield.row2 { top: 22px; }
+  .sc-cgroup { display: inline-flex; align-items: center; gap: 2px; }
+  .sc-cube { display: block; width: 8px; height: 9px; filter: drop-shadow(0 1px 1px rgba(20,14,4,.55)); }
+  .sc-cx { font-family: sans-serif; font-size: 10px; font-weight: 800; color: #f4ecd4; background: rgba(18,14,8,.82); border: 1px solid rgba(201,164,74,.45); border-radius: 3px; padding: 0 3px; line-height: 1.3; }
+  /* トークン層（デモ確定）：メイン駒はプレイヤー色 #4da3ff の角丸枠、信者は
+     オートマ色の細枠＋右下に小さい数字。縁取りはイラスト全体の枠に沿わせる */
+  .stokens { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+  .stoken { position: absolute; transform: translate(-50%, -88%); pointer-events: auto; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
+  .stoken .st-frame { display: block; line-height: 0; }
+  .stoken .rg.stand { width: clamp(20px, 10.2cqh, 30px); height: clamp(30px, 15cqh, 44px); border-radius: 5px; border: 2.5px solid #4da3ff; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .stoken.cult .rg.stand { width: clamp(14px, 6.8cqh, 20px); height: clamp(20px, 10cqh, 30px); border-width: 1.5px; border-radius: 4px; }
+  .stoken.cult.c1 .rg.stand { border-color: #ff6b6b; }
+  .stoken.cult.c2 .rg.stand { border-color: #c792ff; }
+  .stoken .st-base { display: block; width: 132%; height: 5px; margin: 1px 0 0 -16%; border-radius: 2px 2px 3px 3px; background: linear-gradient(180deg, rgba(226,231,238,.95), rgba(148,156,168,.95)); box-shadow: inset 0 0 0 1px rgba(40,46,58,.55), 0 2px 2px rgba(0,0,0,.45); }
+  .stoken i { position: absolute; right: -2px; bottom: 7px; font-style: normal; font-family: sans-serif; font-size: 8px; font-weight: 700; color: rgba(255,255,255,.85); background: rgba(8,12,22,.55); border-radius: 3px; padding: 0 3px; line-height: 1.5; }
+  /* ズーム操作（デモ確定：＋／−／全体＋現在の倍率。置き場所は戻るボタンと同じ行で
+     盤面の高さを食わないようにする実装側の調整） */
+  .startzoomctl { display: inline-flex; align-items: center; gap: 6px; }
+  .startzoom-read { font-size: 12.5px; font-weight: 700; color: #bfa76a; letter-spacing: .03em; }
+  /* 帯の本文（デモ確定の内容構成。地の色は本番の帯のまま、フォントは読みやすく。
+     横向き画面では左右2カラムで帯の高さを抑え、盤面の見える範囲を確保する） */
+  .starttab-cols { display: flex; gap: 14px; }
+  .starttab-main { flex: 1 1 56%; min-width: 0; }
+  .starttab-side { flex: 1 1 44%; min-width: 0; display: flex; flex-direction: column; }
+  .starttab-side .starttabbtns { margin-top: auto; }
+  .starttab-ttl { font-size: 15px; font-weight: 700; color: #f0dfae; }
+  .starttab-vals { font-size: 12.5px; font-weight: 700; }
+  .starttab-row { font-size: 13.5px; line-height: 1.65; color: #e6dcbc; margin-top: 4px; }
+  .starttabbar .iconseq { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 4px; }
+  .starttabbar .iconseq .ic { width: 20px; height: 20px; border-radius: 4px; background: #241d12; padding: 1px; box-sizing: border-box; }
   /* 可視領域が低い表示環境（アプリ内ビューアの帯状表示など）では開始まわりを薄くし、
      盤面の行間がノード高を下回って重ならないようにする */
   @media (max-height: 350px) {
@@ -1101,6 +1169,10 @@
     .titlebtn { min-height: 40px; }
     .startscreen .mapnode { min-height: 36px; }
     .startscreen .mn-name { font-size: 11px; }
+    .startscreen .sc-nm { font-size: 11px; }
+    .startscreen { padding: 7px; }
+    .stoken .rg.stand { width: 24px; height: 35px; }
+    .stoken.cult .rg.stand { width: 16px; height: 24px; }
     /* 低丈ではタブ帯を薄くし、獲得時効果と2択ボタンをスクロールなしで収める */
     .starttabbar { padding: 7px 10px 9px; }
     .starttab-fact { font-size: 13.5px; line-height: 1.65; }
@@ -5177,14 +5249,21 @@ let showHelp = false; // B-03: ルール早見（常時アクセス）
 let helpFace = 'action'; // 早見カードの表示面（'action'＝アクション面／'icons'＝アイコン面）
 let startCitySel = null; // 確定した開始都市（newGame への受け渡し用）
 let startTabCity = null; // 開始画面で都市の詳細タブ（オーバーレイ）を開いている都市（既決 #56）
+/* 都市選択デモ確定設計の本実装（既決 #78、2026-12-08）：帯がエージェント情報に
+   切り替わっている時の対象。{kind:'main',city} または {kind:'cultist',n,city}。
+   startTabCity は帯の土台になる都市（開始の確定先）を保持し続ける */
+let startTabAgent = null;
+/* 都市選択画面の盤面ズーム（デモ確定方式）：表示は同じまま、見える区画が狭まる分だけ
+   原寸素材で情報の解像度が上がる。表示方法の切替（タイル化・簡略／詳細の出し分け）は入れない */
+let startZoom = { s: 1, x: 0, y: 0 };
 /* 開始まわりの画面段階（既決 #58、2026-12-05）：タイトル画面を別画面として新設し、
    都市選択はタイトルから入る。'title'＝タイトル／'city'＝都市選択／'options'＝オプション。
    表示側だけの状態で、セーブ（dp-save-v1）には入れない */
 let startScreen = 'title';
 /* オプション画面で入力したシード。画面遷移で input 要素が消えるため値で保持し、newGame が参照する */
 let startSeedVal = '';
-function goTitleScreen() { playSound('tap'); startScreen = 'title'; startTabCity = null; render(); }
-function goCitySelect() { playSound('tap'); startScreen = 'city'; render(); }
+function goTitleScreen() { playSound('tap'); startScreen = 'title'; startTabCity = null; startTabAgent = null; render(); }
+function goCitySelect() { playSound('tap'); startScreen = 'city'; startZoom = { s: 1, x: 0, y: 0 }; render(); }
 function goOptions() { playSound('tap'); startScreen = 'options'; render(); }
 /* メインエージェントの曜日（2026-12-03 導入／2026-12-04 選択UIとメイン駒へ配線／
    2026-12-05 既決 #56 で選択UIを廃止し固定化）：
@@ -5925,10 +6004,21 @@ function helpHtml() {
    情報の置き場所（#61）：隣接都市・国道・コストと獲得VP・次元門VPは盤面の都市ブロックと
    国道表示で読めるため、タブには載せない。タブは獲得時効果だけに絞る。
    物語上の説明文は出典が無いため作らない */
-function selectStartCity(cid) { playSound('tap'); startTabCity = cid; render(); }
-function closeStartTab() { playSound('tap'); startTabCity = null; render(); }
+function selectStartCity(cid) { if (startGestureMoved()) return; playSound('tap'); startTabCity = cid; startTabAgent = null; render(); }
+function closeStartTab() { playSound('tap'); startTabCity = null; startTabAgent = null; render(); }
+/* トークンのタップ：帯をそのエージェントの情報へ切り替える（デモ確定事項）。
+   都市をタップすれば都市情報に戻る（selectStartCity が startTabAgent を消す） */
+function selectStartToken(kind, city, n) {
+  if (startGestureMoved()) return;
+  playSound('tap');
+  if (!startTabCity) startTabCity = city;
+  startTabAgent = kind === 'main' ? { kind: 'main', city } : { kind: 'cultist', n: n || 1, city };
+  render();
+}
+/* エージェント情報の帯から「戻る」：そのトークンのいる都市の情報へ戻す */
+function backToStartCityTab() { playSound('tap'); if (startTabAgent) startTabCity = startTabAgent.city; startTabAgent = null; render(); }
 /* タブ内の「この都市で開始」：タブで見ている都市を確定し、newGame へ渡す */
-function confirmStartCity() { if (!startTabCity) return; playSound('tap'); startCitySel = startTabCity; startTabCity = null; newGame(); }
+function confirmStartCity() { if (!startTabCity) return; playSound('tap'); startCitySel = startTabCity; startTabCity = null; startTabAgent = null; newGame(); }
 /* 開始画面用の国道一覧（重複なし）と隣接一覧。開始画面にはゲーム状態（S.cityGraph）が
    無いため、エンジンの移動グラフ（buildCityGraph）を正とする。DPDATA.CITY_LINKS が
    直接見える環境（テスト等）ではそちらを優先する（startCityFacts の従来方針と同じ） */
@@ -5959,6 +6049,7 @@ function startNeighbors(cid) {
 function startCityFacts(cid) {
   const resJa = { influence: '影響', wealth: '資金', power: 'パワー', ritual: '儀式', investigation: '探索' };
   let cardTxt = '';
+  let seqHtml = '';
   try {
     const cc = (DPDATA.cityCards() || []).find(x => x.cityId === cid);
     if (cc) {
@@ -5966,18 +6057,49 @@ function startCityFacts(cid) {
       for (const k of Object.keys(cc.icons || {})) if (cc.icons[k]) parts.push(`${resJa[k] || k} ${cc.icons[k]}`);
       const tp = [];
       if (cc.trackIcons) { if (cc.trackIcons.ritualUp) tp.push(`儀式トラック +${cc.trackIcons.ritualUp}`); if (cc.trackIcons.investigationUp) tp.push(`探索トラック +${cc.trackIcons.investigationUp}`); if (cc.trackIcons.ritualDown) tp.push(`儀式トラック -${cc.trackIcons.ritualDown}`); if (cc.trackIcons.investigationDown) tp.push(`探索トラック -${cc.trackIcons.investigationDown}`); }
-      cardTxt = `獲得時効果：${parts.length ? parts.join('・') : 'なし'}${tp.length ? '／' + tp.join('・') : ''}`;
+      /* デモ確定の完全形（既決 #78）：主語と時点を付け、実アイコン列と内訳文を併記する。
+         アイコン列の並び順は実物カードの列（cityCards の iconSeq）が正で、無い都市は
+         資源→トラック補正の順に展開する */
+      cardTxt = `獲得した時に得られるもの：${parts.length || tp.length ? (parts.join('・') + (tp.length ? (parts.length ? '／' : '') + tp.join('・') : '')) : 'なし'}`;
+      if (typeof iconHtml === 'function') {
+        const seq = [];
+        if (Array.isArray(cc.iconSeq) && cc.iconSeq.length) {
+          for (const t of cc.iconSeq) seq.push(t === 'ritualUp' ? 'ritual' : t === 'investigationUp' ? 'investigation' : t === 'ritualDown' ? 'ritual_down' : t === 'investigationDown' ? 'investigation_down' : t);
+        } else {
+          for (const k of Object.keys(cc.icons || {})) for (let i = 0; i < (cc.icons[k] || 0); i++) seq.push(k);
+          const ti = cc.trackIcons || {};
+          for (let i = 0; i < (ti.ritualUp || 0); i++) seq.push('ritual');
+          for (let i = 0; i < (ti.investigationUp || 0); i++) seq.push('investigation');
+          for (let i = 0; i < (ti.ritualDown || 0); i++) seq.push('ritual_down');
+          for (let i = 0; i < (ti.investigationDown || 0); i++) seq.push('investigation_down');
+        }
+        seqHtml = seq.map(k => iconHtml(k)).join('');
+      }
     }
-  } catch (e) { cardTxt = ''; }
+  } catch (e) { cardTxt = ''; seqHtml = ''; }
   let neighTxt = '';
   try {
     /* 隣接はエンジンの移動グラフ（buildCityGraph）を正とする（startLinks／startNeighbors）。
-       #61 以降、隣接とコストは盤面のハイライトと国道チップで読めるため、タブには出さない。
-       neighTxt は材料として残す（表示先は無い） */
+       デモ確定設計（既決 #78）で、帯にも隣接都市とコストを併記する形へ戻した */
     const ns = startNeighbors(cid).map(([id, cost]) => `${cityName(id)}（コスト${cost}）`);
     if (ns.length) neighTxt = `隣の都市：${ns.join('、')}`;
   } catch (e) { neighTxt = ''; }
-  return { cardTxt, neighTxt };
+  /* 盤面側の効果文（実物盤面の州パネルに印刷された効果。都市カード側の獲得時効果とは
+     別物で、混線しないよう帯では行を分ける。文面はデモ確定時の表記のまま全都市共通） */
+  const boardTxt = '盤面の効果文：この都市の支援カードの山が枯渇した時、神話の列に神話カードを1枚追加する（あわせて儀式トラック +2）。';
+  /* 影響キューブの支配状況。開始時点ではどの都市にもキューブは置かれていない
+     （START_CUBES はゲーム開始前の実状態＝空。デモの中盤想定の配置は持ち込まない） */
+  let cubeTxt = '支配状況（影響キューブ）：キューブなし（ゲーム開始前はまだ置かれていません）';
+  try {
+    const inf = (typeof START_CUBES !== 'undefined' && START_CUBES[cid]) || null;
+    if (inf) {
+      const nm = { self: 'あなた', c1: '信者1', c2: '信者2' };
+      const ps = [];
+      for (const pk of ['self', 'c1', 'c2']) if (inf[pk]) ps.push(`${nm[pk]} ${inf[pk]}`);
+      if (ps.length) cubeTxt = `支配状況（影響キューブ）：${ps.join('／')}`;
+    }
+  } catch (e) { /* noop */ }
+  return { cardTxt, neighTxt, seqHtml, boardTxt, cubeTxt };
 }
 /* 都市詳細タブ（既決 #56 で新設／#59 で完全形表記／#61 で置き場所を改訂）：
    #61 以降、タブは盤面の下に置く帯状パネルとし、盤面に出ていない情報だけに絞る。
@@ -5988,13 +6110,122 @@ function startCityFacts(cid) {
    （都市ブロック側に同じ画がある。#60／#61）。
    帯状にして盤面の下に置くのは、タブが盤面を覆ってハイライトが見えなくなる
    配置を避けるため（#61 のフロー整合） */
+/* 開始画面の盤面に置く影響キューブの実状態。ゲーム開始前は全都市とも0個で、
+   デモが中盤想定で置いた配置（セントルイス等）は実状態ではないため持ち込まない。
+   表示部品（startCubeFieldHtml／帯の支配状況）はこのデータを正として描く */
+const START_CUBES = {};
+const START_PC = { self: '#4da3ff', c1: '#ff6b6b', c2: '#c792ff' };
+const START_PN = { self: 'あなた', c1: '信者1', c2: '信者2' };
+/* 影響キューブの立体アイコン（デモ確定の3面シェーディングSVG。色はプレイヤー色） */
+function startCubeSvg(color) {
+  const sh = (f) => {
+    const n = parseInt(color.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const m = (c) => f >= 0 ? Math.round(c + (255 - c) * f) : Math.round(c * (1 + f));
+    return `rgb(${m(r)},${m(g)},${m(b)})`;
+  };
+  return `<svg class="sc-cube" viewBox="0 0 14 15" aria-hidden="true"><g opacity="0.93"><polygon points="7,0.8 13,4.2 7,7.6 1,4.2" fill="${sh(0.5)}"/><polygon points="1,4.2 7,7.6 7,14.2 1,10.8" fill="${sh(0.02)}"/><polygon points="7,7.6 13,4.2 13,10.8 7,14.2" fill="${sh(-0.3)}"/><polyline points="1,4.2 7,7.6 13,4.2" fill="none" stroke="rgba(20,12,4,.45)" stroke-width="0.6"/><line x1="7" y1="7.6" x2="7" y2="14.2" stroke="rgba(20,12,4,.35)" stroke-width="0.6"/></g></svg>`;
+}
+/* 都市イラスト内のキューブ割り当て（デモ確定）：プレイヤーごとに「アイコン1個＋数字」の
+   小札を1組だけ、イラスト上部の隅（1人目＝盤面中央寄りの隅、2人目＝反対側、3人目＝2段目）
+   へ置く。中央のトークン・左下のVPバッジ・右下の門チップには届かない位置 */
+function startCubeFieldHtml(cid, colIdx) {
+  const inf = START_CUBES[cid];
+  if (!inf) return '';
+  const primary = colIdx < 2 ? 'R' : 'L';
+  const secondary = primary === 'R' ? 'L' : 'R';
+  let out = '';
+  let gi = 0;
+  for (const pk of ['self', 'c1', 'c2']) {
+    const n = inf[pk] || 0;
+    if (!n) continue;
+    const side = gi === 1 ? secondary : primary;
+    out += `<span class="sc-cubefield ${side}${gi >= 2 ? ' row2' : ''}"><span class="sc-cgroup">${startCubeSvg(START_PC[pk])}<span class="sc-cx">×${n}</span></span></span>`;
+    gi++;
+  }
+  return out;
+}
+/* 開始画面のトークン層（デモ確定）：メインエージェント駒は選択中の都市に乗り、
+   プレイヤー色 #4da3ff の角丸枠。信者駒はエンジンの開始都市（CULTIST_CARDS の
+   startCity）に乗り、オートマ色の細枠＋右下に小さい数字。タップで帯が
+   エージェント情報へ切り替わる。駒の素材は本編と同じ再生成スタンド駒 */
+function startTokensHtml() {
+  const parts = [];
+  try {
+    const cards = DPDATA.CULTIST_CARDS || [];
+    cards.forEach((cc, i) => {
+      const n = i + 1;
+      const cid = cc.startCity;
+      const pos = CITY_POS[cid];
+      if (!pos) return;
+      const rg = rgStand('standee_cultist_' + n, 'stand');
+      if (!rg) return;
+      const shift = (startTabCity === cid) ? 3.2 : 0;
+      parts.push(`<span class="stoken cult c${n}" style="left:${pos[0] * 100 + shift}%;top:${pos[1] * 100}%" onclick="selectStartToken('cultist','${cid}',${n})" role="button" aria-label="信者${n}の情報"><span class="st-frame">${rg}</span><span class="st-base"></span><i>${n}</i></span>`);
+    });
+  } catch (e) { /* noop */ }
+  if (startTabCity && CITY_POS[startTabCity]) {
+    const pos = CITY_POS[startTabCity];
+    const rg = mainAgentStandHtml('stand');
+    if (rg) parts.push(`<span class="stoken main" style="left:${pos[0] * 100 - 3.2}%;top:${pos[1] * 100}%" onclick="selectStartToken('main','${startTabCity}')" role="button" aria-label="${esc(mainAgentNameJa())}の情報"><span class="st-frame">${rg}</span><span class="st-base"></span><i>自</i></span>`);
+  }
+  return parts.length ? `<div class="stokens">${parts.join('')}</div>` : '';
+}
+/* 帯のエージェント情報（デモ確定）：パワー・特性・不死者等の情報・永続効果まで出す。
+   数値は本番データの実値だけを使う（メインのパワー1は engine の mainAgent 定義値、
+   信者のパワーは CULTIST_CARDS の未公開／公開の実値、特性は未公開面の実文面） */
+function startAgentTabHtml() {
+  const a = startTabAgent;
+  if (!a) return '';
+  const city = DPDATA.CITIES.find(x => x.id === a.city);
+  const cityJa = city ? city.name.ja : '';
+  if (a.kind === 'main') {
+    return `<div class="starttabbar">
+    <div class="starttab-ttl">${esc(mainAgentNameJa())}　<span class="starttab-vals">メインエージェント</span></div>
+    <div class="starttab-row">あなたの<b>メインエージェント「${esc(mainAgentNameJa())}」</b>です。現在、<b>${esc(cityJa)}</b>にいます。</div>
+    <div class="starttab-row">パワー：<span class="iconseq">${iconHtml('power')}</span><b>1</b></div>
+    <div class="starttab-row">特性：サブエージェントが1人でも残っている間は、暗殺の対象になりません。</div>
+    <div class="starttab-row">現在の面：<b>通常面</b>。このトークンは<b>不死者（レヴェナント）面に裏返せます</b>。不死者面の間は暗殺されません。</div>
+    <div class="starttab-row">永続効果（バフ）：<b>なし</b>（現在かかっている効果はありません）</div>
+    <div class="starttabbtns"><button type="button" class="mini starttab-back" onclick="backToStartCityTab()">戻る</button></div>
+  </div>`;
+  }
+  let pu = '?', pr = '?', trait = '';
+  try {
+    const cc = (DPDATA.CULTIST_CARDS || [])[a.n - 1];
+    if (cc) {
+      pu = cc.unrevealed ? cc.unrevealed.power : '?';
+      pr = cc.revealed ? cc.revealed.power : '?';
+      trait = String(cc.unrevealedText || '').replace(/^未公開：/, '');
+    }
+  } catch (e) { /* noop */ }
+  return `<div class="starttabbar">
+    <div class="starttab-ttl">信者トークン（信者${a.n}）　<span class="starttab-vals">オートマの駒</span></div>
+    <div class="starttab-row">ソロの相手（オートマ）の<b>信者の駒</b>です。現在、<b>${esc(cityJa)}</b>に置かれています。<b>道順に沿って都市を移動</b>します。</div>
+    <div class="starttab-row">パワー：<span class="iconseq">${iconHtml('power')}</span><b>${pu}（未公開）／${pr}（公開）</b></div>
+    ${trait ? `<div class="starttab-row">特性（未公開）：${esc(trait)}</div>` : ''}
+    <div class="starttabbtns"><button type="button" class="mini starttab-back" onclick="backToStartCityTab()">戻る</button></div>
+  </div>`;
+}
+/* 都市詳細タブ（既決 #56 で新設／#59 で完全形表記／#61 で帯状パネル化／
+   #78 でデモ確定設計へ：獲得時効果は完全形＝実アイコン列＋主語と時点つき説明＋
+   儀式／探索トラック補正、盤面側の効果文、支配状況、隣接都市とコストを併記する。
+   トークンをタップした時は帯がエージェント情報へ切り替わる） */
 function startCityTabHtml() {
+  if (startTabAgent) return startAgentTabHtml();
   const c = DPDATA.CITIES.find(x => x.id === startTabCity);
   if (!c) return '';
   const f = startCityFacts(c.id);
   return `<div class="starttabbar">
-    ${f.cardTxt ? `<div class="starttab-fact">${f.cardTxt}</div>` : ''}
+    <div class="starttab-cols"><div class="starttab-main">
+    <div class="starttab-ttl">${esc(c.name.ja)}　<span class="starttab-vals">都市の値 ${c.value} VP／次元門の値 ${c.gateValue} VP</span></div>
+    <div class="starttab-row">この都市を<b>支配すると、都市カードを獲得</b>します。獲得した時に得られるもの：${f.seqHtml ? `<span class="iconseq">${f.seqHtml}</span>` : ''}<b>${esc(f.cardTxt.replace(/^獲得した時に得られるもの：/, ''))}</b></div>
+    <div class="starttab-row">${esc(f.boardTxt)}</div>
+    </div><div class="starttab-side">
+    <div class="starttab-row">${esc(f.cubeTxt)}</div>
+    ${f.neighTxt ? `<div class="starttab-row">${esc(f.neighTxt)}</div>` : ''}
     <div class="starttabbtns"><button type="button" class="act starttab-go" onclick="confirmStartCity()">この都市で開始</button><button type="button" class="mini starttab-back" onclick="closeStartTab()">戻る</button></div>
+    </div></div>
   </div>`;
 }
 /* 開始画面の盤面に出す国道（既決 #61）：本編マップ（mapHtml）と同じ描き方
@@ -6010,18 +6241,202 @@ function startRoadsHtml() {
   for (const [a, b, cost] of startLinks()) {
     const [x1, y1] = CITY_POS[a]; const [x2, y2] = CITY_POS[b];
     const rel = !!sel && (a === sel || b === sel);
-    const rcls = rel ? ' class="route"' : '';
+    /* デモ確定（二重線）：濃い縁取り線の上に明るい芯線を重ねる。関係区間は金の二重線、
+       無関係区間は一段落とした暖灰色。コストチップは選択中都市からの区間だけに、
+       資金アイコンの本数のみ（数字は付けない）で出す */
+    const ecls = rel ? 'rd-edge route' : 'rd-edge';
+    const ccls = rel ? 'rd-core route' : 'rd-core';
     if ((a === 'arkham' && b === 'washington') || (a === 'washington' && b === 'arkham')) {
       const [ax, ay] = CITY_POS.arkham; const [wx, wy] = CITY_POS.washington;
-      svg += `<polyline${rcls} points="${ax * 100},${ay * 100} 98.5,${ay * 100} 98.5,${ARKHAM_ROUTE_Y * 100} ${wx * 100},${wy * 100}" />`;
+      const pts = `${ax * 100},${ay * 100} 98.5,${ay * 100} 98.5,${ARKHAM_ROUTE_Y * 100} ${wx * 100},${wy * 100}`;
+      svg += `<polyline class="${ecls}" points="${pts}" /><polyline class="${ccls}" points="${pts}" />`;
       if (rel) costs += `<span class="costchip route" style="left:97%;top:47%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
     } else {
-      svg += `<line${rcls} x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y2 * 100}" />`;
+      svg += `<line class="${ecls}" x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y2 * 100}" /><line class="${ccls}" x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y2 * 100}" />`;
       if (rel) costs += `<span class="costchip route" style="left:${(x1 + x2) * 50}%;top:${(y1 + y2) * 50}%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
     }
   }
   svg += '</svg>';
   return { svg, costs };
+}
+/* 都市選択画面の背景：儀式陣の円環（デモ確定の世界観作り込み）。
+   焦げ茶の地に真鍮色の細線で同心円・方位目盛り・星形結線を焼き付けた印刷として
+   SVGで一から描く（CSSの繰り返しパターンでは済ませない）。蝋燭光の暖色と
+   縁の闇は .startscreen のグラデーション側が担う。盤面そのものの地は触らない */
+function startRitualSvg() {
+  const cx = 500, cy = 500;
+  const brass = (a) => `rgba(216,178,92,${a})`;
+  let s = '';
+  for (const [r, a, w] of [[468, 0.20, 1.6], [428, 0.30, 2.2], [300, 0.16, 1.4], [262, 0.24, 1.8], [120, 0.14, 1.2]]) {
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${brass(a)}" stroke-width="${w}"/>`;
+  }
+  for (let i = 0; i < 72; i++) {
+    const ang = (i / 72) * Math.PI * 2;
+    const long = i % 6 === 0;
+    const r1 = long ? 428 : 446, r2 = 468;
+    s += `<line x1="${(cx + r1 * Math.cos(ang)).toFixed(1)}" y1="${(cy + r1 * Math.sin(ang)).toFixed(1)}" x2="${(cx + r2 * Math.cos(ang)).toFixed(1)}" y2="${(cy + r2 * Math.sin(ang)).toFixed(1)}" stroke="${brass(long ? 0.34 : 0.18)}" stroke-width="${long ? 2 : 1.2}"/>`;
+  }
+  const star = (n, step, r, a, w) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const ang = -Math.PI / 2 + (i * step / n) * Math.PI * 2;
+      pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+    }
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${brass(a)}" stroke-width="${w}"/>`;
+  };
+  s += star(5, 2, 428, 0.20, 1.6);
+  s += star(3, 1, 300, 0.14, 1.3);
+  s += star(4, 1, 262, 0.12, 1.2);
+  for (let i = 0; i < 4; i++) {
+    const ang = -Math.PI / 2 + i * Math.PI / 2;
+    const x = cx + 383 * Math.cos(ang), y = cy + 383 * Math.sin(ang);
+    s += `<rect x="${(x - 9).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="none" stroke="${brass(0.30)}" stroke-width="1.6"/>`;
+  }
+  return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="startgrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.85 0 0 0 0 0.72 0 0 0 0 0.45 0 0 0 0.05 0"/></filter></defs><rect width="1000" height="1000" filter="url(#startgrain)"/>${s}</svg>`;
+}
+/* 都市選択画面の盤面ズーム（デモ確定）：ピンチ／ドラッグ／ダブルタップ／＋−・全体ボタン。
+   盤面全体（国道・コスト札・都市ブロック・トークン）を .startstage ごと変形するため
+   レイヤー同士はズレない。表示方法の切替は入れず、区画が狭まる分だけ原寸素材の
+   細部が読めるようになるのがズームの効果 */
+const START_ZMAX = 3;
+let startPtrs = {};
+let startPan = null;
+let startPinch = null;
+let startMoved = false;
+let startSuppress = false;
+let startLastTap = null;
+function startGestureMoved() { if (startSuppress) { startSuppress = false; return true; } return false; }
+function startZoomTransform() {
+  if (startZoom.s === 1 && !startZoom.x && !startZoom.y) return '';
+  return `transform:translate(${startZoom.x}px,${startZoom.y}px) scale(${startZoom.s});`;
+}
+function startMapRect() {
+  try {
+    const el = document.getElementById('startmap');
+    if (el && typeof el.getBoundingClientRect === 'function') return el.getBoundingClientRect();
+  } catch (e) { /* noop */ }
+  return null;
+}
+function startClampPan() {
+  const r = startMapRect();
+  if (!r) return;
+  startZoom.x = Math.min(0, Math.max(r.width * (1 - startZoom.s), startZoom.x));
+  startZoom.y = Math.min(0, Math.max(r.height * (1 - startZoom.s), startZoom.y));
+  if (startZoom.s <= 1) { startZoom.s = 1; startZoom.x = 0; startZoom.y = 0; }
+}
+function startApplyZoom() {
+  try {
+    const st = document.getElementById('startstage');
+    if (st) st.style.cssText = startZoomTransform();
+    const rd = document.getElementById('startzoom-read');
+    if (rd) rd.textContent = '×' + startZoom.s.toFixed(1);
+    const mp = document.getElementById('startmap');
+    if (mp) mp.style.touchAction = startZoom.s > 1 ? 'none' : '';
+  } catch (e) { /* noop */ }
+}
+function startZoomAt(cx, cy, ns) {
+  ns = Math.max(1, Math.min(START_ZMAX, ns));
+  const k = ns / startZoom.s;
+  startZoom.x = cx - (cx - startZoom.x) * k;
+  startZoom.y = cy - (cy - startZoom.y) * k;
+  startZoom.s = ns;
+  startClampPan();
+  startApplyZoom();
+}
+function startZoomBtn(f) {
+  const r = startMapRect();
+  if (!r) return;
+  startZoomAt(r.width / 2, r.height / 2, startZoom.s * f);
+}
+function startZoomReset() { startZoom = { s: 1, x: 0, y: 0 }; startApplyZoom(); }
+function startPanStart(ev) {
+  if (!ev || ev.pointerId == null) return;
+  try { if (ev.target && typeof ev.target.setPointerCapture === 'function') ev.target.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+  startPtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+  startMoved = false;
+  const ids = Object.keys(startPtrs);
+  if (ids.length === 1) {
+    startPan = { x: ev.clientX, y: ev.clientY, zx: startZoom.x, zy: startZoom.y };
+    startPinch = null;
+  } else if (ids.length === 2) {
+    const p = startPtrs[ids[0]], q = startPtrs[ids[1]];
+    const r = startMapRect();
+    if (!r) return;
+    const mx = (p.x + q.x) / 2 - r.left, my = (p.y + q.y) / 2 - r.top;
+    startPinch = { d: Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), s: startZoom.s, cx: (mx - startZoom.x) / startZoom.s, cy: (my - startZoom.y) / startZoom.s };
+    startPan = null;
+  }
+}
+function startPanMove(ev) {
+  if (!ev || ev.pointerId == null || !startPtrs[ev.pointerId]) return;
+  startPtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+  const ids = Object.keys(startPtrs);
+  if (startPinch && ids.length >= 2) {
+    const p = startPtrs[ids[0]], q = startPtrs[ids[1]];
+    const r = startMapRect();
+    if (!r) return;
+    const mx = (p.x + q.x) / 2 - r.left, my = (p.y + q.y) / 2 - r.top;
+    startZoom.s = Math.max(1, Math.min(START_ZMAX, startPinch.s * Math.hypot(p.x - q.x, p.y - q.y) / startPinch.d));
+    startZoom.x = mx - startPinch.cx * startZoom.s;
+    startZoom.y = my - startPinch.cy * startZoom.s;
+    startClampPan();
+    startApplyZoom();
+    startMoved = true;
+  } else if (startPan && ids.length === 1) {
+    const dx = ev.clientX - startPan.x, dy = ev.clientY - startPan.y;
+    if (Math.abs(dx) + Math.abs(dy) > 7) startMoved = true;
+    if (startMoved && startZoom.s > 1) {
+      startZoom.x = startPan.zx + dx;
+      startZoom.y = startPan.zy + dy;
+      startClampPan();
+      startApplyZoom();
+    }
+  }
+}
+function startPanEnd(ev) {
+  if (!ev || ev.pointerId == null || !startPtrs[ev.pointerId]) return;
+  const wasPinch = !!startPinch;
+  delete startPtrs[ev.pointerId];
+  if (Object.keys(startPtrs).length < 2) startPinch = null;
+  if (Object.keys(startPtrs).length === 0) {
+    if (wasPinch || startMoved) {
+      startSuppress = true;
+      startLastTap = null;
+    } else {
+      const now = Date.now();
+      if (startLastTap && now - startLastTap.t < 350 && Math.abs(ev.clientX - startLastTap.x) < 44 && Math.abs(ev.clientY - startLastTap.y) < 44) {
+        const r = startMapRect();
+        if (r) {
+          if (startZoom.s > 1.01) startZoomReset();
+          else startZoomAt(ev.clientX - r.left, ev.clientY - r.top, 2.2);
+        }
+        startSuppress = true;
+        startLastTap = null;
+      } else {
+        startLastTap = { t: now, x: ev.clientX, y: ev.clientY };
+      }
+    }
+    startPan = null;
+    startMoved = false;
+  }
+}
+/* 都市名が名前帯の幅を超える場合はフォントを詰めて全名を収める（省略しない。デモ確定） */
+function fitStartNames() {
+  try {
+    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+    const els = document.querySelectorAll('.sc-nm');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      el.style.fontSize = '';
+      let size = parseFloat(window.getComputedStyle(el).fontSize);
+      let guard = 0;
+      while (el.scrollWidth > el.clientWidth && size > 6 && guard < 40) {
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+        guard++;
+      }
+    }
+  } catch (e) { /* noop */ }
 }
 /* B-04: 行動が選べない理由の提示（UI側の状態から分かる範囲で具体化する。エンジンは変更しない） */
 function cardBlockReason(c, mineCount) {
@@ -8189,7 +8604,7 @@ function toggleTrackBoard() { showTrackBoard = !showTrackBoard; render(); }
 function render() {
   const app = document.getElementById('app');
   updateInstallBanner();
-  if (!S) { app.innerHTML = startHtml(); return; }
+  if (!S) { app.innerHTML = startHtml(); if (startScreen === 'city') { try { setTimeout(fitStartNames, 0); } catch (e) { /* noop */ } } return; }
   const h = human();
   const myTurn = !S.ended && DP.currentPlayer(S).id === h.id;
   const actionsLeft = DPCFG.ACTIONS_PER_TURN - S.actionsUsed;
@@ -8420,26 +8835,32 @@ function optionsHtml(saved, savedOk) {
     <div class="optionsrow" style="margin-top:12px"><button class="mini" onclick="goTitleScreen()">タイトルへ戻る</button></div>
   </div></div>`;
 }
-/* 都市選択画面（既決 #56 のフロー／#58 で上の欄を全部撤去／#61 で盤面ハイライト追加）：
-   上の欄（タイトル文字・説明文・ボタン行）は置かず、都市グリッドと
-   タイトルへ戻る小さな導線だけにする。都市をタップすると、盤面側でその都市と
-   隣接都市がハイライトされ（選択都市＝.routedest、隣接都市＝.onroute、本編マップと
-   同じ部品）、その間の国道が金色表示になってコストチップが出る。同時に盤面の下に
-   タブ（帯状パネル）が出て、獲得時効果と「この都市で開始」「戻る」だけを見せる（#61）。
-   都市の表示は本編マップの都市ブロック（.mapnode＋名前帯＋値・門の行、
-   下地は同じ都市パネル素材と座標）と同じ描画部品で揃える */
+/* 都市選択画面（既決 #56 のフロー／#58 で上の欄を全部撤去／#61 で盤面ハイライト追加／
+   #78 で都市選択デモの確定設計を本実装）：都市ブロックは都市カード画そのまま＋
+   黒の名前帯フル幅（長い名前はフォント自動縮小で省略なし）＋VPバッジは絵の左下＋
+   次元門チップは絵の右下。国道21本は二重線で常時表示し、選択都市と隣接都市が
+   ハイライト、関係する国道だけ金色、コストチップは選択中都市からの区間だけ。
+   トークン（メイン駒・信者駒）と影響キューブの小札も盤面に乗る。盤面はズーム
+   （ピンチ／ドラッグ／ダブルタップ／＋−・全体）でき、表示は同じまま区画が
+   狭まる分だけ原寸素材で解像度が上がる。盤面の外側の背景は世界観に合わせて
+   作り込んだ儀式陣の円環＋蝋燭光＋縁の闇（盤面の地そのものは触らない）。
+   都市をタップすると盤面の下に帯状パネルが出る（startCityTabHtml） */
 function citySelectHtml() {
   const sel = startTabCity;
   const neighIds = sel ? new Set(startNeighbors(sel).map(([id]) => id)) : new Set();
   const roads = startRoadsHtml();
+  const P = (typeof DPCITYPANEL !== 'undefined') ? DPCITYPANEL : {};
   const startNodes = DPDATA.CITIES.map(c => {
     const pos = CITY_POS[c.id]; if (!pos) return '';
-    const hl = c.id === sel ? ' routedest' : (neighIds.has(c.id) ? ' onroute' : '');
-    return `<div class="mapnode startcity${hl}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%" onclick="selectStartCity('${c.id}')" role="button" aria-label="${esc(c.name.ja)}の詳細を開く"><span class="mn-hit" aria-hidden="true"></span><div class="mn-name">${esc(c.name.ja)}</div><div class="mn-row"><span class="mn-val">値${c.value}</span><span class="mn-val">門${c.gateValue}</span></div></div>`;
+    const hl = c.id === sel ? ' sel routedest' : (neighIds.has(c.id) ? ' neigh onroute' : '');
+    const colIdx = Math.round((pos[0] - 0.125) / 0.25);
+    const art = P[c.id] ? `<img src="${P[c.id]}" alt="">` : '';
+    return `<div class="mapnode startcity scity${hl}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%" onclick="selectStartCity('${c.id}')" role="button" aria-label="${esc(c.name.ja)}の詳細を開く"><span class="mn-hit" aria-hidden="true"></span><span class="sc-artwrap cityart">${art}<span class="sc-vp">${c.value}<small>VP</small></span><span class="sc-gate">${iconHtml('gate')}${c.gateValue} VP</span>${startCubeFieldHtml(c.id, colIdx)}</span><span class="sc-nameband"><span class="sc-nm">${esc(c.name.ja)}</span></span></div>`;
   }).join('');
-  return `<div class="startscreen">
-    <div class="startbackrow"><button class="mini startback" onclick="goTitleScreen()">← タイトルへ戻る</button></div>
-    <div class="startmap">${cityPanelsHtml()}${roads.svg}${roads.costs}${startNodes}</div>
+  return `<div class="startscreen${startTabCity ? ' hastab' : ''}">
+    <div class="startbg" aria-hidden="true">${startRitualSvg()}</div>
+    <div class="startbackrow"><button class="mini startback" onclick="goTitleScreen()">← タイトルへ戻る</button><span class="startzoomctl"><span class="startzoom-read" id="startzoom-read">×${startZoom.s.toFixed(1)}</span><button type="button" class="mini" onclick="startZoomBtn(1 / 1.45)">− 縮小</button><button type="button" class="mini" onclick="startZoomReset()">全体</button><button type="button" class="mini" onclick="startZoomBtn(1.45)">＋ 拡大</button></span></div>
+    <div class="startmap" id="startmap" onpointerdown="startPanStart(event)" onpointermove="startPanMove(event)" onpointerup="startPanEnd(event)" onpointercancel="startPanEnd(event)"><div class="startstage" id="startstage" style="${startZoomTransform()}">${roads.svg}${roads.costs}${startNodes}${startTokensHtml()}</div></div>
     ${startTabCity ? startCityTabHtml() : ''}
   </div>`;
 }
@@ -8461,7 +8882,7 @@ function resumeGame() {
   render();
   runAutomaIfNeeded();
 }
-function backToStart() { S = null; startScreen = 'title'; startTabCity = null; movePlan = {}; movePay = []; passSel = []; clearUndo(); clearSave(); render(); }
+function backToStart() { S = null; startScreen = 'title'; startTabCity = null; startTabAgent = null; movePlan = {}; movePay = []; passSel = []; clearUndo(); clearSave(); render(); }
 function confirmRestart() { backToStart(); }
 function toggleLog() { showLog = !showLog; render(); }
 function selectCard(id) {
