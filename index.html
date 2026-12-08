@@ -1064,7 +1064,7 @@
      都市選択画面は上の欄（タイトル文字・説明文・ボタン行）を全部なくし、
      都市グリッドとタイトルへ戻る小さな導線だけにする。
      都市は盤面上で直接タップし、隣接・国道・コストは盤面のハイライトで読み、
-     獲得時効果と開始・戻るの判断は盤面の下のタブ帯の中で行う（#56／#61）。
+     獲得時効果と開始・戻るの判断は、上から被さるオーバーレイのパネルで行う（#56／#61 の帯は #80 で変更）。
      下部バー（都市情報＋決定ボタン）と曜日選択は #56 で廃止した。
      盤面は flex で残り全域を取り、高さは内容で変わらない */
   .startscreen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -1083,13 +1083,19 @@
   .optionsscreen .panel { max-width: 680px; margin: 0 auto; }
   .optionsscreen .act { width: auto; }
   .optionsrow { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
-  /* 都市情報タブ（#56 で新設／#59 で獲得時効果の完全形／#61 で帯状化）：
-     盤面の下に置く帯状パネル。中身は獲得時効果（完全形：効果文＋儀式／探索
-     トラックの補正の全部、#59）と開始／戻るの2択だけ（#61）。
-     帯状にして盤面を覆わないのは、盤面側のハイライト（選択都市・隣接都市・
-     国道・コスト）をタブと同時に見せるため。盤面は flex で残りの高さを取り、
-     タブが出ても盤面そのものは隠れない */
-  .starttabbar { flex: none; background: #101c33; border: 1px solid #8a6d1f; border-radius: 8px; padding: 10px 14px 12px; box-shadow: inset 0 0 0 2px #0b1220, inset 0 0 0 3px #55481f; }
+  /* 都市情報タブ（#56 で新設／#59 で獲得時効果の完全形／#61 で帯状化／
+     #80 で上から被さるオーバーレイ形式へ変更）：
+     中身は獲得時効果（完全形：効果文＋儀式／探索トラックの補正の全部、#59）、
+     盤面側の効果文、支配状況、隣接都市とコスト、開始／戻る（中身と順序は
+     帯時代のまま）。盤面は下に残り、パネルはその上に重なって表示される */
+  .starttabbar { background: #101c33; border: 1px solid #8a6d1f; border-radius: 8px; padding: 10px 14px 12px; box-shadow: inset 0 0 0 2px #0b1220, inset 0 0 0 3px #55481f; }
+  /* オーバーレイ（既決 #80）：別タブが上から被さる形式。背景レイヤーは盤面全体を
+     薄く覆い、タップで閉じる（closeStartTab）。シートは上端から滑り込んで盤面の
+     上に重なる。シートは .startstage の変形の外（.startscreen 直下）に置くため、
+     ズーム中でも変形の影響を受けず、そのまま表示・操作できる */
+  .startoverlay-bg { position: absolute; inset: 0; z-index: 40; background: rgba(3,5,9,.52); }
+  .startsheet { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 41; width: min(880px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; border-radius: 8px; box-shadow: 0 16px 36px rgba(0,0,0,.72); animation: startSheetIn .18s ease-out; }
+  @keyframes startSheetIn { from { transform: translate(-50%, -16px); opacity: .3; } to { transform: translate(-50%, 0); opacity: 1; } }
   .starttab-fact { font-size: 14.5px; line-height: 1.8; color: #e6dcbc; }
   .starttabbtns { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
   .starttab-go { flex: 1 1 auto; width: auto; text-align: center; }
@@ -1101,7 +1107,7 @@
   .startscreen { position: relative; overflow: hidden; padding: 12px; background-color: #0c0906; background-image: radial-gradient(90% 70% at 50% 42%, rgba(122,84,32,.20), rgba(0,0,0,0) 62%), radial-gradient(135% 105% at 50% 40%, #251b10 0%, #171208 55%, #0c0906 100%); }
   .startbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .startbg svg { display: block; width: 100%; height: 100%; }
-  .startscreen .startbackrow, .startscreen .startmap, .startscreen .startzoomctl, .startscreen .starttabbar { position: relative; z-index: 1; }
+  .startscreen .startbackrow, .startscreen .startmap, .startscreen .startzoomctl { position: relative; z-index: 1; }
   .startscreen .startmap { touch-action: pan-y; container-type: size; }
   .startstage { position: absolute; inset: 0; transform-origin: 0 0; }
   .startscreen .startbackrow { justify-content: space-between; align-items: center; }
@@ -1119,7 +1125,8 @@
   /* 画の高さは盤面の高さ連動（cqh）：横向きの低い画面でも3行が重ならず収まる寸法に
      するための実装側の調整で、デモ確定の見た目の構成（画＋帯＋バッジ＋チップ）は変えない */
   .scity .cityart { position: relative; transform: none; width: 100%; height: 20cqh; border-radius: 0; box-shadow: none; pointer-events: none; flex: none; }
-  .startscreen.hastab .scity .cityart { height: 15cqh; }
+  /* パネルはオーバーレイ（#80）で盤面の上に重なるため、帯時代にあった
+     「タブ表示中は画を縮める」調整は廃止。盤面は常に同じ寸法で下に残る */
   .scity .cityart img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sc-vp { position: absolute; left: 5px; bottom: 5px; width: clamp(17px, 8cqh, 26px); height: clamp(17px, 8cqh, 26px); border-radius: 50%; background: #241d12; border: 2px solid #c9a44a; color: #f2dd9a; font-family: sans-serif; font-size: clamp(8px, 3.4cqh, 11px); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.55); }
   .sc-vp small { font-size: .64em; }
@@ -1151,8 +1158,8 @@
      盤面の高さを食わないようにする実装側の調整） */
   .startzoomctl { display: inline-flex; align-items: center; gap: 6px; }
   .startzoom-read { font-size: 12.5px; font-weight: 700; color: #bfa76a; letter-spacing: .03em; }
-  /* 帯の本文（デモ確定の内容構成。地の色は本番の帯のまま、フォントは読みやすく。
-     横向き画面では左右2カラムで帯の高さを抑え、盤面の見える範囲を確保する） */
+  /* パネルの本文（デモ確定の内容構成。地の色は本番のパネルのまま、フォントは読みやすく。
+     横向き画面では左右2カラムでパネルの高さを抑える） */
   .starttab-cols { display: flex; gap: 14px; }
   .starttab-main { flex: 1 1 56%; min-width: 0; }
   .starttab-side { flex: 1 1 44%; min-width: 0; display: flex; flex-direction: column; }
@@ -1173,7 +1180,7 @@
     .startscreen { padding: 7px; }
     .stoken .rg.stand { width: 24px; height: 35px; }
     .stoken.cult .rg.stand { width: 16px; height: 24px; }
-    /* 低丈ではタブ帯を薄くし、獲得時効果と2択ボタンをスクロールなしで収める */
+    /* 低丈ではパネルを薄くし、獲得時効果と2択ボタンをスクロールなしで収める */
     .starttabbar { padding: 7px 10px 9px; }
     .starttab-fact { font-size: 13.5px; line-height: 1.65; }
     .starttabbtns { margin-top: 7px; }
@@ -6006,7 +6013,7 @@ function helpHtml() {
    物語上の説明文は出典が無いため作らない */
 function selectStartCity(cid) { if (startGestureMoved()) return; playSound('tap'); startTabCity = cid; startTabAgent = null; render(); }
 function closeStartTab() { playSound('tap'); startTabCity = null; startTabAgent = null; render(); }
-/* トークンのタップ：帯をそのエージェントの情報へ切り替える（デモ確定事項）。
+/* トークンのタップ：パネルをそのエージェントの情報へ切り替える（デモ確定事項）。
    都市をタップすれば都市情報に戻る（selectStartCity が startTabAgent を消す） */
 function selectStartToken(kind, city, n) {
   if (startGestureMoved()) return;
@@ -6015,7 +6022,7 @@ function selectStartToken(kind, city, n) {
   startTabAgent = kind === 'main' ? { kind: 'main', city } : { kind: 'cultist', n: n || 1, city };
   render();
 }
-/* エージェント情報の帯から「戻る」：そのトークンのいる都市の情報へ戻す */
+/* エージェント情報のパネルから「戻る」：そのトークンのいる都市の情報へ戻す */
 function backToStartCityTab() { playSound('tap'); if (startTabAgent) startTabCity = startTabAgent.city; startTabAgent = null; render(); }
 /* タブ内の「この都市で開始」：タブで見ている都市を確定し、newGame へ渡す */
 function confirmStartCity() { if (!startTabCity) return; playSound('tap'); startCitySel = startTabCity; startTabCity = null; startTabAgent = null; newGame(); }
@@ -6171,7 +6178,7 @@ function startTokensHtml() {
   }
   return parts.length ? `<div class="stokens">${parts.join('')}</div>` : '';
 }
-/* 帯のエージェント情報（デモ確定）：パワー・特性・不死者等の情報・永続効果まで出す。
+/* パネルのエージェント情報（デモ確定）：パワー・特性・不死者等の情報・永続効果まで出す。
    数値は本番データの実値だけを使う（メインのパワー1は engine の mainAgent 定義値、
    信者のパワーは CULTIST_CARDS の未公開／公開の実値、特性は未公開面の実文面） */
 function startAgentTabHtml() {
@@ -6208,9 +6215,10 @@ function startAgentTabHtml() {
   </div>`;
 }
 /* 都市詳細タブ（既決 #56 で新設／#59 で完全形表記／#61 で帯状パネル化／
-   #78 でデモ確定設計へ：獲得時効果は完全形＝実アイコン列＋主語と時点つき説明＋
+   #78 でデモ確定設計へ／#80 で上から被さるオーバーレイ形式へ変更：
+   獲得時効果は完全形＝実アイコン列＋主語と時点つき説明＋
    儀式／探索トラック補正、盤面側の効果文、支配状況、隣接都市とコストを併記する。
-   トークンをタップした時は帯がエージェント情報へ切り替わる） */
+   トークンをタップした時はパネルがエージェント情報へ切り替わる） */
 function startCityTabHtml() {
   if (startTabAgent) return startAgentTabHtml();
   const c = DPDATA.CITIES.find(x => x.id === startTabCity);
@@ -6228,12 +6236,12 @@ function startCityTabHtml() {
     </div></div>
   </div>`;
 }
-/* 開始画面の盤面に出す国道（既決 #61）：本編マップ（mapHtml）と同じ描き方
-   （CITY_POS 間の線＋アーカム⇔ワシントンだけ右端を回る polyline）で全21本を常時出す。
-   選択中の都市に付く国道だけ class="route"（金色の破線、本編の経路表示と同じ部品）で
-   浮かせ、その区間の中点にコストチップ（資金アイコン×コスト、本編と同じ .costchip）を出す。
-   全21本のコストチップは常時出さない（チップは視覚的に重く、判断に要るのは選択中の
-   都市からの区間だけのため。国道そのものは本編と同じく常時表示で位置と繋がりを読む） */
+/* 開始画面の盤面に出す国道（既決 #61／#80 でコスト表示を変更）：本編マップ（mapHtml）と
+   同じ描き方（CITY_POS 間の線＋アーカム⇔ワシントンだけ右端を回る polyline）で全21本を常時出す。
+   選択中の都市に付く国道だけ class="route"（金の二重線）で浮かせる。
+   コストチップ（資金アイコン×コスト、本編と同じ .costchip）は全21区間の中点に常時出す
+   （既決 #80、2026-12-08 実プレイFB：都市を選んでいなくても移動コストが常に見えるようにする。
+   #61 の「選択中都市からの区間だけ」は変更された） */
 function startRoadsHtml() {
   const sel = startTabCity;
   let svg = '<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
@@ -6242,18 +6250,18 @@ function startRoadsHtml() {
     const [x1, y1] = CITY_POS[a]; const [x2, y2] = CITY_POS[b];
     const rel = !!sel && (a === sel || b === sel);
     /* デモ確定（二重線）：濃い縁取り線の上に明るい芯線を重ねる。関係区間は金の二重線、
-       無関係区間は一段落とした暖灰色。コストチップは選択中都市からの区間だけに、
-       資金アイコンの本数のみ（数字は付けない）で出す */
+       無関係区間は一段落とした暖灰色。コストチップは全区間に常時出し（#80）、
+       資金アイコンの本数のみ（数字は付けない）。関係区間だけ class="route" で金色に浮かせる */
     const ecls = rel ? 'rd-edge route' : 'rd-edge';
     const ccls = rel ? 'rd-core route' : 'rd-core';
     if ((a === 'arkham' && b === 'washington') || (a === 'washington' && b === 'arkham')) {
       const [ax, ay] = CITY_POS.arkham; const [wx, wy] = CITY_POS.washington;
       const pts = `${ax * 100},${ay * 100} 98.5,${ay * 100} 98.5,${ARKHAM_ROUTE_Y * 100} ${wx * 100},${wy * 100}`;
       svg += `<polyline class="${ecls}" points="${pts}" /><polyline class="${ccls}" points="${pts}" />`;
-      if (rel) costs += `<span class="costchip route" style="left:97%;top:47%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
+      costs += `<span class="costchip${rel ? ' route' : ''}" style="left:97%;top:47%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
     } else {
       svg += `<line class="${ecls}" x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y2 * 100}" /><line class="${ccls}" x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y2 * 100}" />`;
-      if (rel) costs += `<span class="costchip route" style="left:${(x1 + x2) * 50}%;top:${(y1 + y2) * 50}%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
+      costs += `<span class="costchip${rel ? ' route' : ''}" style="left:${(x1 + x2) * 50}%;top:${(y1 + y2) * 50}%" title="移動コスト ${cost}">${iconHtml('wealth').repeat(cost)}</span>`;
     }
   }
   svg += '</svg>';
@@ -8839,12 +8847,15 @@ function optionsHtml(saved, savedOk) {
    #78 で都市選択デモの確定設計を本実装）：都市ブロックは都市カード画そのまま＋
    黒の名前帯フル幅（長い名前はフォント自動縮小で省略なし）＋VPバッジは絵の左下＋
    次元門チップは絵の右下。国道21本は二重線で常時表示し、選択都市と隣接都市が
-   ハイライト、関係する国道だけ金色、コストチップは選択中都市からの区間だけ。
+   ハイライト、関係する国道だけ金色、コストチップは全区間に常時表示（#80）。
    トークン（メイン駒・信者駒）と影響キューブの小札も盤面に乗る。盤面はズーム
    （ピンチ／ドラッグ／ダブルタップ／＋−・全体）でき、表示は同じまま区画が
    狭まる分だけ原寸素材で解像度が上がる。盤面の外側の背景は世界観に合わせて
    作り込んだ儀式陣の円環＋蝋燭光＋縁の闇（盤面の地そのものは触らない）。
-   都市をタップすると盤面の下に帯状パネルが出る（startCityTabHtml） */
+   都市をタップすると、別タブが上から被さるオーバーレイで都市情報パネルが出る
+   （既決 #80。#61 の下からせり出す帯状パネルは廃止。パネルの中身と順序は帯の
+   内容のまま。パネル外タップでも閉じられる。パネルは盤面の変形（ズーム）の
+   外に置くため、ズーム中でもそのまま表示・操作できる） */
 function citySelectHtml() {
   const sel = startTabCity;
   const neighIds = sel ? new Set(startNeighbors(sel).map(([id]) => id)) : new Set();
@@ -8857,11 +8868,11 @@ function citySelectHtml() {
     const art = P[c.id] ? `<img src="${P[c.id]}" alt="">` : '';
     return `<div class="mapnode startcity scity${hl}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%" onclick="selectStartCity('${c.id}')" role="button" aria-label="${esc(c.name.ja)}の詳細を開く"><span class="mn-hit" aria-hidden="true"></span><span class="sc-artwrap cityart">${art}<span class="sc-vp">${c.value}<small>VP</small></span><span class="sc-gate">${iconHtml('gate')}${c.gateValue} VP</span>${startCubeFieldHtml(c.id, colIdx)}</span><span class="sc-nameband"><span class="sc-nm">${esc(c.name.ja)}</span></span></div>`;
   }).join('');
-  return `<div class="startscreen${startTabCity ? ' hastab' : ''}">
+  return `<div class="startscreen">
     <div class="startbg" aria-hidden="true">${startRitualSvg()}</div>
     <div class="startbackrow"><button class="mini startback" onclick="goTitleScreen()">← タイトルへ戻る</button><span class="startzoomctl"><span class="startzoom-read" id="startzoom-read">×${startZoom.s.toFixed(1)}</span><button type="button" class="mini" onclick="startZoomBtn(1 / 1.45)">− 縮小</button><button type="button" class="mini" onclick="startZoomReset()">全体</button><button type="button" class="mini" onclick="startZoomBtn(1.45)">＋ 拡大</button></span></div>
     <div class="startmap" id="startmap" onpointerdown="startPanStart(event)" onpointermove="startPanMove(event)" onpointerup="startPanEnd(event)" onpointercancel="startPanEnd(event)"><div class="startstage" id="startstage" style="${startZoomTransform()}">${roads.svg}${roads.costs}${startNodes}${startTokensHtml()}</div></div>
-    ${startTabCity ? startCityTabHtml() : ''}
+    ${startTabCity ? `<div class="startoverlay-bg" onclick="closeStartTab()" aria-hidden="true"></div><div class="startsheet">${startCityTabHtml()}</div>` : ''}
   </div>`;
 }
 function resumeGame() {
