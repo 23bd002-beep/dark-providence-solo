@@ -1169,6 +1169,13 @@
   .starttab-row { font-size: 13.5px; line-height: 1.65; color: #e6dcbc; margin-top: 4px; }
   .starttabbar .iconseq { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 4px; }
   .starttabbar .iconseq .ic { width: 20px; height: 20px; border-radius: 4px; background: #241d12; padding: 1px; box-sizing: border-box; }
+  /* 獲得できる都市カードそのもの（既決 #83）：「獲得した時に得られるもの」の行の隣に、
+     本番のカード描画（.gcard／.fcard）をそのまま置く。カードは縦 5:7 で、幅を固定して
+     シート（横向き 852×393）内にスクロールなしで収まる高さにする */
+  .starttab-cardrow { display: flex; gap: 10px; align-items: flex-start; }
+  .starttab-cardrow .starttab-row { flex: 1 1 auto; min-width: 0; margin-top: 4px; }
+  .starttab-card { flex: 0 0 118px; width: 118px; margin-top: 4px; }
+  .starttab-card .gcard { width: 100%; }
   /* 可視領域が低い表示環境（アプリ内ビューアの帯状表示など）では開始まわりを薄くし、
      盤面の行間がノード高を下回って重ならないようにする */
   @media (max-height: 350px) {
@@ -6224,10 +6231,19 @@ function startCityTabHtml() {
   const c = DPDATA.CITIES.find(x => x.id === startTabCity);
   if (!c) return '';
   const f = startCityFacts(c.id);
+  /* 獲得できる都市カードそのもの（既決 #83、2026-12-09 実プレイFB）：
+     本番のカード描画の正本 gcardHtml でそのまま出す（開始画面用の簡略版は作らない）。
+     置き場所は「獲得した時に得られるもの」の行の隣（同じ文脈で読める位置） */
+  let cityCardHtml = '';
+  try {
+    const cc = (DPDATA.cityCards() || []).find(x => x.cityId === c.id);
+    if (cc) cityCardHtml = gcardHtml(cc);
+  } catch (e) { /* noop */ }
   return `<div class="starttabbar">
     <div class="starttab-cols"><div class="starttab-main">
     <div class="starttab-ttl">${esc(c.name.ja)}　<span class="starttab-vals">都市の値 ${c.value} VP／次元門の値 ${c.gateValue} VP</span></div>
-    <div class="starttab-row">この都市を<b>支配すると、都市カードを獲得</b>します。獲得した時に得られるもの：${f.seqHtml ? `<span class="iconseq">${f.seqHtml}</span>` : ''}<b>${esc(f.cardTxt.replace(/^獲得した時に得られるもの：/, ''))}</b></div>
+    <div class="starttab-cardrow"><div class="starttab-row">この都市を<b>支配すると、都市カードを獲得</b>します。獲得した時に得られるもの：${f.seqHtml ? `<span class="iconseq">${f.seqHtml}</span>` : ''}<b>${esc(f.cardTxt.replace(/^獲得した時に得られるもの：/, ''))}</b></div>
+    ${cityCardHtml ? `<div class="starttab-card" role="img" aria-label="獲得できる都市カード：${esc(c.name.ja)}">${cityCardHtml}</div>` : ''}</div>
     <div class="starttab-row">${esc(f.boardTxt)}</div>
     </div><div class="starttab-side">
     <div class="starttab-row">${esc(f.cubeTxt)}</div>
